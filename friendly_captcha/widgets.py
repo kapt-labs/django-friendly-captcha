@@ -31,3 +31,30 @@ class FrcCaptchaWidget(Widget):
             f'<script nomodule src="{self.frc_widget_js}" async defer></script>'
         )
         return format_html('<div {}></div>{}', flatatt(final_attrs), frc_js)
+
+
+class Frcv2CaptchaWidget(Widget):
+
+    def __init__(self):
+        super().__init__()
+        self.site_key = getattr(settings, 'FRC_CAPTCHA_SITE_KEY', None)
+        self.frc_widget_module_js = getattr(
+            settings, 'FRC_WIDGET_v2_MODULE_JS',
+            'https://cdn.jsdelivr.net/npm/@friendlycaptcha/sdk@0.2.0/site.min.js',
+        )
+        self.frc_widget_js = getattr(
+            settings, 'FRC_WIDGET_v2_JS',
+            'https://cdn.jsdelivr.net/npm/@friendlycaptcha/sdk@0.2.0/site.compat.min.js'
+        )
+
+    def render(self, name, value, attrs=None, renderer=None):
+        attrs['data-lang'] = translation.get_language()
+        attrs['data-sitekey'] = self.site_key
+        attrs['data-form-field-name'] = name
+        attrs['class'] = 'frc-captcha'
+        final_attrs = self.build_attrs(attrs)
+        frc_js = mark_safe(
+            f'<script type="module" src="{self.frc_widget_module_js}" async defer></script>'
+            f'<script nomodule src="{self.frc_widget_js}" async defer></script>'
+        )
+        return format_html('<div {}></div>{}', flatatt(final_attrs), frc_js)
