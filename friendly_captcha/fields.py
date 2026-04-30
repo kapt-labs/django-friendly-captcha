@@ -61,6 +61,10 @@ class Frcv2CaptchaField(forms.CharField):
     description = "Friendly captcha v2 field"
     widget = Frcv2CaptchaWidget
 
+    def __init__(self, *args, site_key=None, **kwargs):
+        self.captcha_site_key = site_key or getattr(settings, 'FRC_CAPTCHA_SITE_KEY', None)
+        super().__init__(*args, **kwargs)
+
     def clean(self, value):
         # Mock the response of verification for testing purposes
         mocked_value = getattr(settings, 'FRC_CAPTCHA_MOCKED_VALUE', None)
@@ -71,12 +75,11 @@ class Frcv2CaptchaField(forms.CharField):
         clean_value = False
         # handle captcha field
         captcha_secret = getattr(settings, 'FRC_CAPTCHA_SECRET', None)
-        captcha_sitekey = getattr(settings, 'FRC_CAPTCHA_SITE_KEY', None)
         captcha_verification_url = getattr(settings, 'FRC_CAPTCHA_V2_VERIFICATION_URL', False)
-        if captcha_sitekey and captcha_secret and captcha_verification_url:
+        if self.captcha_site_key and captcha_secret and captcha_verification_url:
             payload = {
                 'response': value,
-                'sitekey': captcha_sitekey
+                'sitekey': self.captcha_site_key
             }
             captcha_response = requests.post(captcha_verification_url, data=payload, headers={'X-API-Key': captcha_secret})
             if captcha_response.status_code == 200:
